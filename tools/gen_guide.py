@@ -1062,12 +1062,20 @@ def build_places_page(site: Site, tabs: list, key: str):
 def build_kids_page(site: Site, tabs: list):
     path = "guide/kids/"
     items = site.park_all
-    title = f"{site.label} 키즈카페·실내놀이터·공원·물놀이장 ({fmt(len(items))}곳) | {site.label} 생활정보"
     n_play = len([p for p in items if p.get("g") == "park_play"])
     n_kids = len([p for p in items if p.get("g") == "park_kids"])
-    desc = (f"{site.label} 키즈카페·실내놀이터 {fmt(n_kids)}곳과 근린공원·놀이터 {fmt(n_play)}곳, 모두 {fmt(len(items))}곳의 위치·운영시간·이용 정보를 정리했습니다.")
-    h1 = f"{site.label} 놀이터·키즈카페 전체 목록 ({fmt(len(items))}곳)"
-    lead = f"{site.label}에서 아이와 갈 근린공원·놀이터 {fmt(n_play)}곳과 키즈카페·실내놀이터 {fmt(n_kids)}곳입니다."
+    # 있는 소분류만 제목·설명에 쓴다(0곳인 분류는 빼기)
+    kinds = [t for t, n in (("키즈카페·실내놀이터", n_kids), ("근린공원·놀이터", n_play)) if n]
+    kindtxt = "·".join(kinds) if kinds else "놀이터·키즈"
+    title = f"{site.label} {kindtxt} ({fmt(len(items))}곳) | {site.label} 생활정보"
+    parts = []
+    if n_kids:
+        parts.append(f"키즈카페·실내놀이터 {fmt(n_kids)}곳")
+    if n_play:
+        parts.append(f"근린공원·놀이터 {fmt(n_play)}곳")
+    desc = (f"{site.label} " + "과 ".join(parts) + f", 모두 {fmt(len(items))}곳의 위치·운영시간·이용 정보를 정리했습니다.")
+    h1 = f"{site.label} {kindtxt} 전체 목록 ({fmt(len(items))}곳)"
+    lead = f"{site.label}에서 아이와 갈 {kindtxt} {fmt(len(items))}곳입니다."
     body = []
     body.append(dong_chips(site, items, "../dong/"))
     for gname, arr in by_g(items).items():
